@@ -1,0 +1,30 @@
+name: Build SAMenu
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download ImGui
+        run: git clone --depth 1 --branch v1.90.9 https://github.com/ocornut/imgui.git imgui
+
+      - name: Download AML headers
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AndroidModLoader.git aml_src
+          mkdir -p AML/mod
+          cp aml_src/mod/*.h AML/mod/
+
+      - name: Build
+        run: |
+          $ANDROID_NDK_HOME/ndk-build NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk NDK_APPLICATION_MK=Application.mk
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: libSAMenu
+          path: libs/armeabi-v7a/libSAMenu.so
